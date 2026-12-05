@@ -1,0 +1,33 @@
+name: CI Workflow
+run-name: Run Python Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  run-test:
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python-version: ["3.13"]
+
+    steps:
+      - name: Check repo content
+        uses: actions/checkout@v7
+
+      - name: Setup uv and Python version ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@
+        with:
+          version: "0.13.9"
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run tests
+        run: uv run python -m unittest
