@@ -34,7 +34,7 @@ class TestCreateParser(unittest.TestCase):
 
             for username in valid_usernames:
                 with patch('sys.argv', ['prog', 'github-activity', username]):
-                    with self.subTest('test-valid-username'):
+                    with self.subTest('test-valid-username', username=username):
                         parse_cli_args(self.parser)
 
     def test_invalid_github_username(self) -> None:
@@ -101,7 +101,7 @@ class TestCreateParser(unittest.TestCase):
 
                 with patch('sys.stderr', new_callable=io.StringIO):
                     for username in invalid_usernames:
-                        with self.subTest('test-invalid-username'):
+                        with self.subTest('test-invalid-username', username=username):
                             with patch('sys.argv', ['prog', 'github-activity', username]):
                                 with self.assertRaises(SystemExit) as ctx:
                                     parse_cli_args(self.parser)
