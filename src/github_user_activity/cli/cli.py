@@ -19,9 +19,14 @@ def validate_github_username(github_username: str) -> str:
     consecutive hyphens. Intended to be used as the ``type`` of an
     ``argparse`` argument.
 
-    :param github_username: The username to validate.
-    :return: The username, unchanged, if it is valid.
-    :raises argparse.ArgumentTypeError: If the username is not a string
+    Args:
+        github_username: The username to validate.
+
+    Returns:
+        The username, unchanged, if it is valid.
+
+    Raises:
+        argparse.ArgumentTypeError: If the username is not a string
         or does not follow the GitHub username rules.
     """
     username = github_username
@@ -43,7 +48,8 @@ def create_parser() -> ArgumentParser:
     Defines the ``github-activity`` prefix and the GitHub username whose
     recent activity will be fetched.
 
-    :return: The configured argument parser.
+    Returns:
+        The configured argument parser.
     """
     parser = ArgumentParser(prog='Github User Activity', description='Show the recent activity of a GitHub user')
 
@@ -60,9 +66,12 @@ def parse_cli_args(parser: ArgumentParser) -> dict:
     Removes the 'github-activity' entry, which is only needed to start the
     script and carries no information about the request.
 
-    :param parser: The parser used to read the command-line arguments.
-    :return: The parsed arguments, containing the GitHub username under
-        the 'github-username' key.
+    Args:
+        parser: The parser used to read the command-line arguments.
+
+    Returns:
+        The parsed arguments, containing the GitHub username under
+            the 'github-username' key.
     """
     args = parser.parse_args().__dict__
 
