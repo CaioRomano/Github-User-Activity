@@ -10,7 +10,7 @@ def main() -> None:
         client = Client()
         username = args['github-username']
         client.set_username(username=username)
-        user_activity = client.fetch_user_activity()
+        recent_user_activity = client.fetch_user_activity()
     except GitHubAPIError as err:
         print(err)
 
