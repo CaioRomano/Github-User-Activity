@@ -69,11 +69,3 @@ class Client:
             raise create_github_api_error(err=err, username=self._username) from err
         else:
             return response
-
-
-# if __name__ == '__main__':
-#     client = Client()
-#     # client.set_username('CaioRomano')
-#     response = client.fetch_user_activity()
-#     response = json.dumps(response, indent=4, ensure_ascii=False)
-#     print(response)
