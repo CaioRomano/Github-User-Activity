@@ -39,7 +39,7 @@ If the user has no recent public activity, only `Output:` is printed. Use `--hel
 
 > **Note:** without authentication, GitHub allows 60 requests per hour. Each run uses one request, plus one for each push listed.
 
-> **Limitation:** pushes are only supported in repositories owned by the user. If the recent activity includes a push to a repository of an organization or of another user, the list stops at that event with a "username not found" message.
+> **Limitation:** only pushes to repositories owned by the user are shown. Pushes to repositories of organizations or of other users are ignored.
 
 ## Requirements
 

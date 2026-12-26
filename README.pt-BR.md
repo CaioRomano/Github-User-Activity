@@ -39,7 +39,7 @@ O `main.py` conecta essas partes. Erros da API, como um usuário que não existe
 
 > **Observação:** sem autenticação, o GitHub permite 60 requisições por hora. Cada execução usa uma requisição, mais uma para cada push listado.
 
-> **Limitação:** só há suporte a pushes em repositórios do próprio usuário. Se a atividade recente incluir um push em um repositório de uma organização ou de outro usuário, a listagem para nesse evento com a mensagem "username not found".
+> **Limitação:** só são mostrados pushes em repositórios do próprio usuário. Pushes em repositórios de organizações ou de outros usuários são ignorados.
 
 ## Requisitos
 
