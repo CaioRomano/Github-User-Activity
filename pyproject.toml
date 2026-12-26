@@ -1,7 +1,7 @@
 [project]
 name = "github-user-activity"
 version = "0.1.0"
-description = "Add your description here"
+description = "Command-line tool that shows the recent public activity of a GitHub user."
 authors = [
     { name = "Caio", email = "caioprgonzaga@gmail.com" }
 ]
