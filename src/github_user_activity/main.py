@@ -53,7 +53,10 @@ def main() -> None:
                 commits_response = client_fetch_commits.fetch_response()
                 event['total_commits'] = commits_response.get('total_commits')
 
-            dispatch_formatter(event_type, **event)
+            try:
+                dispatch_formatter(event_type, **event)
+            except KeyError as err:
+                print(err)
 
     except GitHubAPIError as err:
         print(err)
