@@ -40,11 +40,13 @@ class TestMain(unittest.TestCase):
         del self.mock_client_recent_events
         del self.mock_client_commits
 
-    def _create_fake_event(self, event_type: str, payload: dict) -> dict:
-        return {'type': event_type, 'repo': {'name': self.full_repo_name_for_tests}, 'payload': payload}
+    def _create_fake_event(self, event_type: str, payload: dict, repo_name: str | None = None) -> dict:
+        return {'type': event_type, 'repo': {'name': repo_name or self.full_repo_name_for_tests}, 'payload': payload}
 
-    def _create_fake_push_event(self) -> dict:
-        return self._create_fake_event('PushEvent', {'before': self.sha_before_push, 'head': self.sha_head_push})
+    def _create_fake_push_event(self, repo_name: str | None = None) -> dict:
+        payload = {'before': self.sha_before_push, 'head': self.sha_head_push}
+
+        return self._create_fake_event('PushEvent', payload, repo_name)
 
     def test_username_is_sent_to_clients(self) -> None:
         self.mock_client_recent_events.fetch_response.return_value = []
@@ -87,6 +89,44 @@ class TestMain(unittest.TestCase):
             sha_head_push=self.sha_head_push
         )
         self.assertEqual(self.mock_stdout.getvalue(), f'Output:\n- Pushed 3 commits to {self.full_repo_name_for_tests}\n')
+
+    def test_push_event_with_username_in_different_case_is_printed(self) -> None:
+        self.mock_client_recent_events.fetch_response.return_value = [self._create_fake_push_event()]
+        self.mock_client_commits.fetch_response.return_value = {'total_commits': 3}
+
+        with patch('sys.argv', ['prog', 'github-activity', self.username_for_tests.lower()]):
+            main()
+
+        self.assertEqual(self.mock_stdout.getvalue(), f'Output:\n- Pushed 3 commits to {self.full_repo_name_for_tests}\n')
+
+    def test_push_event_to_repository_of_another_owner_is_ignored(self) -> None:
+        self.mock_client_recent_events.fetch_response.return_value = [
+            self._create_fake_push_event('python/cpython'),
+            self._create_fake_push_event('octocat/Hello-World'),
+            self._create_fake_push_event(f'{self.username_for_tests}-org/{self.repo_name_for_tests}')
+        ]
+        self.mock_client_commits.fetch_response.side_effect = UserNotFoundError('username not found')
+
+        main()
+
+        self.assertEqual(self.mock_stdout.getvalue(), 'Output:\n')
+        self.mock_client_commits.fetch_response.assert_not_called()
+
+    def test_events_after_ignored_push_event_are_printed(self) -> None:
+        self.mock_client_recent_events.fetch_response.return_value = [
+            self._create_fake_push_event('python/cpython'),
+            self._create_fake_event('WatchEvent', {'action': 'started'}, 'python/cpython'),
+            self._create_fake_push_event()
+        ]
+        self.mock_client_commits.fetch_response.return_value = {'total_commits': 3}
+
+        main()
+
+        expected_output = ('Output:\n- Starred python/cpython\n'
+                           f'- Pushed 3 commits to {self.full_repo_name_for_tests}\n')
+
+        self.assertEqual(self.mock_stdout.getvalue(), expected_output)
+        self.mock_client_commits.fetch_response.assert_called_once_with()
 
     def test_error_fetching_recent_events_is_printed(self) -> None:
         msg_err = f'username {self.username_for_tests} not found - error code: 404'

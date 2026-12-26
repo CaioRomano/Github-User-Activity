@@ -17,6 +17,7 @@ def main() -> None:
     Show the recent activity of the GitHub user given in the command line.
 
     Fetches the user's recent events and prints a message for each one.
+    Pushes to repositories that don't belong to the user are ignored.
     Errors from the GitHub API and events without a registered formatter
     are printed instead of raised.
     """
@@ -40,8 +41,12 @@ def main() -> None:
             repo_name = event['repo']['name']
 
             if event_type == 'PushEvent':
+                repo_owner, repo_name_without_username = repo_name.split('/')
+
+                if repo_owner.lower() != username.lower():
+                    continue
+
                 sha_before_push, sha_head_push = event['payload']['before'], event['payload']['head']
-                repo_name_without_username = repo_name.split('/')[-1]
                 client_fetch_commits.set_repo_name(repo_name_without_username)
                 client_fetch_commits.set_compare_commits(
                     sha_before_push=sha_before_push,
