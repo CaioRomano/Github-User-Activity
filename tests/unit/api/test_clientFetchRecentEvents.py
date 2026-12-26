@@ -47,7 +47,7 @@ class TestClient(unittest.TestCase):
         self.client.set_username(self.username_for_tests)
         self.assertIsInstance(self.client._username, str)
 
-        self.client._create_api_link()
+        self.assertEqual(self.client._create_api_link(), self.api_link_for_tests)
 
     def test_fetch_response(self) -> None:
         self.client.set_username(self.username_for_tests)
