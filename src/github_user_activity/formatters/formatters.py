@@ -37,13 +37,13 @@ def create_event_formatter(**kwargs) -> None:
     repo_name = kwargs['repo']['name']
 
     if kwargs['payload']['ref_type'] == 'branch':
-        ref_created = kwargs['payload']['full_ref'].split('/')[-1]
+        ref_created = kwargs['payload']['full_ref'].removeprefix('refs/heads/')
         message_ref_created = f'branch {ref_created}'
     elif kwargs['payload']['ref_type'] == 'repository':
         ref_created = kwargs['payload']['full_ref'].split('/')[-1]
         message_ref_created = f'repository {ref_created}'
     else:
-        ref_created = kwargs['payload']['full_ref']
+        ref_created = kwargs['payload']['full_ref'].removeprefix('refs/tags/')
         message_ref_created = f'tag {ref_created}'
 
     complete_message_create_event = f'Created {message_ref_created} in'
@@ -63,10 +63,10 @@ def delete_event_formatter(**kwargs) -> None:
     repo_name = kwargs['repo']['name']
 
     if kwargs['payload']['ref_type'] == 'branch':
-        ref_deleted = kwargs['payload']['full_ref'].split('/')[-1]
+        ref_deleted = kwargs['payload']['full_ref'].removeprefix('refs/heads/')
         message_ref_deleted = f'branch {ref_deleted}'
     else:
-        ref_deleted = kwargs['payload']['full_ref']
+        ref_deleted = kwargs['payload']['full_ref'].removeprefix('refs/tags/')
         message_ref_deleted = f'tag {ref_deleted}'
 
     complete_message_delete_event = f'Deleted {message_ref_deleted} in'
@@ -135,18 +135,18 @@ def issue_event_formatter(**kwargs) -> None:
             action performed.
     """
     repo_name = kwargs['repo']['name']
-    issue_event_action = kwargs['payload']['action'].capitalize()
+    issue_event_action = kwargs['payload']['action']
 
-    complete_message_issue_event = f'{issue_event_action} an issue in'
+    complete_message_issue_event = f'{issue_event_action.capitalize()} an issue in'
 
     if issue_event_action in ('assigned', 'unassigned'):
-        complete_message_issue_event = f'{issue_event_action} a member on an issue in'
+        complete_message_issue_event = f'{issue_event_action.capitalize()} a member on an issue in'
 
     elif issue_event_action in ('labeled', 'unlabeled'):
-        complete_message_issue_event = f'{issue_event_action} an issue in'
+        complete_message_issue_event = f'{issue_event_action.capitalize()} an issue in'
 
     elif issue_event_action == 'opened':
-        complete_message_issue_event = f'{issue_event_action} a new issue to'
+        complete_message_issue_event = f'{issue_event_action.capitalize()} a new issue to'
 
     print(f'- {complete_message_issue_event} {repo_name}')
 
@@ -193,18 +193,18 @@ def pull_request_event_formatter(**kwargs) -> None:
             action performed.
     """
     repo_name = kwargs['repo']['name']
-    pull_request_event_action = kwargs['payload']['action'].capitalize()
+    pull_request_event_action = kwargs['payload']['action']
 
-    complete_message_pull_request_event = f'{pull_request_event_action} a pull request in'
+    complete_message_pull_request_event = f'{pull_request_event_action.capitalize()} a pull request in'
 
     if pull_request_event_action in ('assigned', 'unassigned'):
-        complete_message_pull_request_event = f'{pull_request_event_action} a member on a pull request in'
+        complete_message_pull_request_event = f'{pull_request_event_action.capitalize()} a member on a pull request in'
 
     elif pull_request_event_action in ('labeled', 'unlabeled'):
-        complete_message_pull_request_event = f'{pull_request_event_action} a pull request in'
+        complete_message_pull_request_event = f'{pull_request_event_action.capitalize()} a pull request in'
 
     elif pull_request_event_action == 'opened':
-        complete_message_pull_request_event = f'{pull_request_event_action} a new pull request to'
+        complete_message_pull_request_event = f'{pull_request_event_action.capitalize()} a new pull request to'
 
     print(f'- {complete_message_pull_request_event} {repo_name}')
 
@@ -219,12 +219,12 @@ def pull_request_review_event_formatter(**kwargs) -> None:
             action performed.
     """
     repo_name = kwargs['repo']['name']
-    pull_request_review_event_action = kwargs['payload']['action'].capitalize()
+    pull_request_review_event_action = kwargs['payload']['action']
 
-    complete_message_pull_request_review_event = f'{pull_request_review_event_action} a pull request review in'
+    complete_message_pull_request_review_event = f'{pull_request_review_event_action.capitalize()} a pull request review in'
 
     if pull_request_review_event_action == 'created':
-        complete_message_pull_request_review_event =f'{pull_request_review_event_action} a new pull request review to'
+        complete_message_pull_request_review_event =f'{pull_request_review_event_action.capitalize()} a new pull request review to'
 
     print(f'- {complete_message_pull_request_review_event} {repo_name}')
 
@@ -258,7 +258,9 @@ def push_event_formatter(**kwargs) -> None:
     repo_name = kwargs['repo']['name']
     total_commits = kwargs['total_commits']
 
-    complete_message_push_event = f'Pushed {total_commits} commits to'
+    commit_word = 'commit' if total_commits == 1 else 'commits'
+
+    complete_message_push_event = f'Pushed {total_commits} {commit_word} to'
 
     print(f'- {complete_message_push_event} {repo_name}')
 
