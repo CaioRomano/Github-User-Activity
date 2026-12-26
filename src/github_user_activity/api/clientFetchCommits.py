@@ -8,9 +8,15 @@ import urllib.request
 
 
 class ClientFetchCommits(ClientBase):
+    """
+    Client for comparing the commits of a push to a repository using the GitHub API.
+    """
     _API_GITHUB: str = LINK_GITHUB_API_COMMIT
 
     def __init__(self):
+        """
+        Initialize the client.
+        """
         self._username: str | None = None
         self._sha_push: str | None = None
         self._repo_name: str | None = None
@@ -25,14 +31,29 @@ class ClientFetchCommits(ClientBase):
         self._username = username
 
     def set_compare_commits(self, sha_before_push: str, sha_head_push: str) -> None:
+        """
+        Set the range of commits to compare.
+
+        Args:
+            sha_before_push: SHA of the last commit before the push.
+            sha_head_push: SHA of the most recent commit after the push.
+        """
         self._sha_push = f'/{sha_before_push}...{sha_head_push}'
 
     def set_repo_name(self, repo_name: str) -> None:
+        """
+        Set the repository to query.
+
+        Args:
+            repo_name: Repository name, without its owner.
+        """
         self._repo_name = f'/{repo_name}'
 
     def _create_api_link(self) -> str:
         """
-        Build the API URL for the user's events.
+        Build the API URL for the comparison between two commits.
+
+        The repository name and the commits to compare must be set beforehand.
 
         Raises:
             UsernameNotProvided: If no username was set.
@@ -48,14 +69,14 @@ class ClientFetchCommits(ClientBase):
 
     def fetch_response(self) -> dict:
         """
-        Fetch the user's recent public events.
+        Fetch the comparison between the commits before and after a push.
 
         Returns:
-            List of events, each one as a dictionary.
+            The comparison data, including the total number of commits.
 
         Raises:
             UsernameNotProvided: If no username was set.
-            UserNotFoundError: If the user doesn't exist (404).
+            UserNotFoundError: If the user, repository or commits don't exist (404).
             RateLimitExceededError: If the API rate limit was exceeded (403/429).
             ServerError: If GitHub returns a server error (5xx).
             RequestTimedOutError: If the request times out.
