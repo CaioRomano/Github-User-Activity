@@ -36,7 +36,8 @@ def dispatch_formatter(github_event_type: str, **kwargs: dict) -> None:
     Run the handler registered for the given GitHub event.
 
     Args:
-        github_event_type:
+        github_event_type: The name of the GitHub event to format.
+        **kwargs: The event data, passed on to the handler.
 
     Raises:
         KeyError: If no handler is registered for the GitHub event.

@@ -1,8 +1,22 @@
+"""
+Formatters for the GitHub events.
+
+Each function handles one event type and prints a readable message
+describing it.
+"""
+
 from github_user_activity.formatters.registry import register_github_event_formatter
 
 
 @register_github_event_formatter('CommitCommentEvent')
 def commit_comment_event_formatter(**kwargs) -> None:
+    """
+    Print the message for a comment on a commit.
+
+    Args:
+        **kwargs: The event data, containing the repository name and the
+            action performed.
+    """
     repo_name = kwargs['repo']['name']
     commit_comment_event_action = kwargs['payload']['action'].capitalize()
 
@@ -13,6 +27,13 @@ def commit_comment_event_formatter(**kwargs) -> None:
 
 @register_github_event_formatter('CreateEvent')
 def create_event_formatter(**kwargs) -> None:
+    """
+    Print the message for the creation of a branch, tag or repository.
+
+    Args:
+        **kwargs: The event data, containing the repository name and the
+            type and name of the ref.
+    """
     repo_name = kwargs['repo']['name']
 
     if kwargs['payload']['ref_type'] == 'branch':
@@ -32,6 +53,13 @@ def create_event_formatter(**kwargs) -> None:
 
 @register_github_event_formatter('DeleteEvent')
 def delete_event_formatter(**kwargs) -> None:
+    """
+    Print the message for the deletion of a branch or tag.
+
+    Args:
+        **kwargs: The event data, containing the repository name and the
+            type and name of the ref.
+    """
     repo_name = kwargs['repo']['name']
 
     if kwargs['payload']['ref_type'] == 'branch':
@@ -48,6 +76,13 @@ def delete_event_formatter(**kwargs) -> None:
 
 @register_github_event_formatter('DiscussionEvent')
 def dicussion_event_formatter(**kwargs) -> None:
+    """
+    Print the message for activity on a discussion.
+
+    Args:
+        **kwargs: The event data, containing the repository name and the
+            action performed.
+    """
     repo_name = kwargs['repo']['name']
     dicussion_event_action = kwargs['payload']['action'].capitalize()
 
@@ -58,6 +93,13 @@ def dicussion_event_formatter(**kwargs) -> None:
 
 @register_github_event_formatter('ForkEvent')
 def fork_event_formatter(**kwargs) -> None:
+    """
+    Print the message for the fork of a repository.
+
+    Args:
+        **kwargs: The event data, containing the repository name and the
+            action performed.
+    """
     repo_name = kwargs['repo']['name']
     fork_event_action = kwargs['payload']['action'].capitalize()
 
@@ -68,6 +110,13 @@ def fork_event_formatter(**kwargs) -> None:
 
 @register_github_event_formatter('IssueCommentEvent')
 def issue_comment_event_formatter(**kwargs) -> None:
+    """
+    Print the message for a comment on an issue.
+
+    Args:
+        **kwargs: The event data, containing the repository name and the
+            action performed.
+    """
     repo_name = kwargs['repo']['name']
     issue_comment_event_action = kwargs['payload']['action'].capitalize()
 
@@ -78,6 +127,13 @@ def issue_comment_event_formatter(**kwargs) -> None:
 
 @register_github_event_formatter('IssuesEvent')
 def issue_event_formatter(**kwargs) -> None:
+    """
+    Print the message for activity on an issue.
+
+    Args:
+        **kwargs: The event data, containing the repository name and the
+            action performed.
+    """
     repo_name = kwargs['repo']['name']
     issue_event_action = kwargs['payload']['action'].capitalize()
 
@@ -97,6 +153,13 @@ def issue_event_formatter(**kwargs) -> None:
 
 @register_github_event_formatter('MemberEvent')
 def member_event_formatter(**kwargs) -> None:
+    """
+    Print the message for activity on the members of a repository.
+
+    Args:
+        **kwargs: The event data, containing the repository name and the
+            action performed.
+    """
     repo_name = kwargs['repo']['name']
     member_event_action = kwargs['payload']['action'].capitalize()
 
@@ -107,6 +170,12 @@ def member_event_formatter(**kwargs) -> None:
 
 @register_github_event_formatter('PublicEvent')
 def public_event_formatter(**kwargs) -> None:
+    """
+    Print the message for a repository that has become public.
+
+    Args:
+        **kwargs: The event data, containing the repository name.
+    """
     repo_name = kwargs['repo']['name']
 
     complete_message_public_event = f'The {repo_name} has become public'
@@ -116,6 +185,13 @@ def public_event_formatter(**kwargs) -> None:
 
 @register_github_event_formatter('PullRequestEvent')
 def pull_request_event_formatter(**kwargs) -> None:
+    """
+    Print the message for activity on a pull request.
+
+    Args:
+        **kwargs: The event data, containing the repository name and the
+            action performed.
+    """
     repo_name = kwargs['repo']['name']
     pull_request_event_action = kwargs['payload']['action'].capitalize()
 
@@ -135,6 +211,13 @@ def pull_request_event_formatter(**kwargs) -> None:
 
 @register_github_event_formatter('PullRequestReviewEvent')
 def pull_request_review_event_formatter(**kwargs) -> None:
+    """
+    Print the message for activity on a pull request review.
+
+    Args:
+        **kwargs: The event data, containing the repository name and the
+            action performed.
+    """
     repo_name = kwargs['repo']['name']
     pull_request_review_event_action = kwargs['payload']['action'].capitalize()
 
@@ -148,6 +231,13 @@ def pull_request_review_event_formatter(**kwargs) -> None:
 
 @register_github_event_formatter('PullRequestReviewCommentEvent')
 def pull_request_review_comment_event_formatter(**kwargs) -> None:
+    """
+    Print the message for a comment on a pull request review.
+
+    Args:
+        **kwargs: The event data, containing the repository name and the
+            action performed.
+    """
     repo_name = kwargs['repo']['name']
     pull_request_review_comment_event_action = kwargs['payload']['action'].capitalize()
 
@@ -158,6 +248,13 @@ def pull_request_review_comment_event_formatter(**kwargs) -> None:
 
 @register_github_event_formatter('PushEvent')
 def push_event_formatter(**kwargs) -> None:
+    """
+    Print the message for the commits pushed to a repository.
+
+    Args:
+        **kwargs: The event data, containing the repository name and the
+            total number of commits.
+    """
     repo_name = kwargs['repo']['name']
     total_commits = kwargs['total_commits']
 
@@ -168,6 +265,13 @@ def push_event_formatter(**kwargs) -> None:
 
 @register_github_event_formatter('ReleaseEvent')
 def release_event_formatter(**kwargs) -> None:
+    """
+    Print the message for activity on a release.
+
+    Args:
+        **kwargs: The event data, containing the repository name and the
+            action performed.
+    """
     repo_name = kwargs['repo']['name']
     release_event_action = kwargs['payload']['action'].capitalize()
 
@@ -178,6 +282,12 @@ def release_event_formatter(**kwargs) -> None:
 
 @register_github_event_formatter('WatchEvent')
 def watch_event_formatter(**kwargs) -> None:
+    """
+    Print the message for a starred repository.
+
+    Args:
+        **kwargs: The event data, containing the repository name.
+    """
     repo_name = kwargs['repo']['name']
 
     complete_message_watch_event = 'Starred'
