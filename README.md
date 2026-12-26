@@ -22,8 +22,8 @@ Example:
 ```
 $ uv run github-user-activity github-activity CaioRomano
 Output:
-- Deleted branch create-api in CaioRomano/Github-User-Activity
-- Created branch formatters in CaioRomano/Github-User-Activity
+- Deleted branch feat/create-api in CaioRomano/Github-User-Activity
+- Created branch feat/formatters in CaioRomano/Github-User-Activity
 - Pushed 5 commits to CaioRomano/Github-User-Activity
 ```
 
@@ -38,6 +38,8 @@ If the user has no recent public activity, only `Output:` is printed. Use `--hel
 `main.py` connects these parts. API errors, such as a user that doesn't exist, are shown as a message in the terminal.
 
 > **Note:** without authentication, GitHub allows 60 requests per hour. Each run uses one request, plus one for each push listed.
+
+> **Limitation:** pushes are only supported in repositories owned by the user. If the recent activity includes a push to a repository of an organization or of another user, the list stops at that event with a "username not found" message.
 
 ## Requirements
 

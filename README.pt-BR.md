@@ -22,8 +22,8 @@ Exemplo:
 ```
 $ uv run github-user-activity github-activity CaioRomano
 Output:
-- Deleted branch create-api in CaioRomano/Github-User-Activity
-- Created branch formatters in CaioRomano/Github-User-Activity
+- Deleted branch feat/create-api in CaioRomano/Github-User-Activity
+- Created branch feat/formatters in CaioRomano/Github-User-Activity
 - Pushed 5 commits to CaioRomano/Github-User-Activity
 ```
 
@@ -38,6 +38,8 @@ As mensagens do programa são exibidas em inglês. Se o usuário não tiver ativ
 O `main.py` conecta essas partes. Erros da API, como um usuário que não existe, são mostrados como mensagem no terminal.
 
 > **Observação:** sem autenticação, o GitHub permite 60 requisições por hora. Cada execução usa uma requisição, mais uma para cada push listado.
+
+> **Limitação:** só há suporte a pushes em repositórios do próprio usuário. Se a atividade recente incluir um push em um repositório de uma organização ou de outro usuário, a listagem para nesse evento com a mensagem "username not found".
 
 ## Requisitos
 
