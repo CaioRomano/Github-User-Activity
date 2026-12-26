@@ -1,3 +1,10 @@
+"""
+Entry point of GitHub User Activity.
+
+Connects the command-line interface, the GitHub API clients and the
+event formatters.
+"""
+
 from github_user_activity.cli.cli import create_parser, parse_cli_args
 from github_user_activity.api.clientFetchRecentEvents import ClientFetchRecentEvents
 from github_user_activity.api.clientFetchCommits import ClientFetchCommits
@@ -6,6 +13,15 @@ from github_user_activity.formatters.registry import dispatch_formatter
 
 
 def main() -> None:
+    """
+    Show the recent activity of the GitHub user given in the command line.
+
+    Fetches the user's recent events and prints a message for each one.
+    Errors from the GitHub API are printed instead of raised.
+
+    Raises:
+        KeyError: If an event has no registered formatter.
+    """
     parser = create_parser()
     args = parse_cli_args(parser)
 
