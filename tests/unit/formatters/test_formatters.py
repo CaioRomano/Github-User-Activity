@@ -61,12 +61,17 @@ class TestFormatters(unittest.TestCase):
 
         self.assertEqual(output, f'- Created branch main in {self.repo_name_for_tests}\n')
 
+    def test_create_event_formatter_branch_with_slash(self) -> None:
+        payload = {'ref_type': 'branch', 'full_ref': 'refs/heads/feat/formatters'}
+        output = self._get_formatter_output(formatters.create_event_formatter, payload)
+
+        self.assertEqual(output, f'- Created branch feat/formatters in {self.repo_name_for_tests}\n')
+
     def test_create_event_formatter_tag(self) -> None:
         payload = {'ref_type': 'tag', 'full_ref': 'refs/tags/v1.0.0'}
         output = self._get_formatter_output(formatters.create_event_formatter, payload)
 
-        self.assertIn('- Created tag', output)
-        self.assertIn(f'v1.0.0 in {self.repo_name_for_tests}\n', output)
+        self.assertEqual(output, f'- Created tag v1.0.0 in {self.repo_name_for_tests}\n')
 
     def test_delete_event_formatter_branch(self) -> None:
         payload = {'ref_type': 'branch', 'full_ref': 'refs/heads/main'}
@@ -74,12 +79,17 @@ class TestFormatters(unittest.TestCase):
 
         self.assertEqual(output, f'- Deleted branch main in {self.repo_name_for_tests}\n')
 
+    def test_delete_event_formatter_branch_with_slash(self) -> None:
+        payload = {'ref_type': 'branch', 'full_ref': 'refs/heads/feat/formatters'}
+        output = self._get_formatter_output(formatters.delete_event_formatter, payload)
+
+        self.assertEqual(output, f'- Deleted branch feat/formatters in {self.repo_name_for_tests}\n')
+
     def test_delete_event_formatter_tag(self) -> None:
         payload = {'ref_type': 'tag', 'full_ref': 'refs/tags/v1.0.0'}
         output = self._get_formatter_output(formatters.delete_event_formatter, payload)
 
-        self.assertIn('- Deleted tag', output)
-        self.assertIn(f'v1.0.0 in {self.repo_name_for_tests}\n', output)
+        self.assertEqual(output, f'- Deleted tag v1.0.0 in {self.repo_name_for_tests}\n')
 
     def test_discussion_event_formatter(self) -> None:
         output = self._get_formatter_output(formatters.dicussion_event_formatter, {'action': 'created'})
@@ -103,6 +113,18 @@ class TestFormatters(unittest.TestCase):
 
                 self.assertEqual(output, f'- {action.capitalize()} an issue in {self.repo_name_for_tests}\n')
 
+    def test_issue_event_formatter_opened(self) -> None:
+        output = self._get_formatter_output(formatters.issue_event_formatter, {'action': 'opened'})
+
+        self.assertEqual(output, f'- Opened a new issue to {self.repo_name_for_tests}\n')
+
+    def test_issue_event_formatter_assigned_and_unassigned(self) -> None:
+        for action in ('assigned', 'unassigned'):
+            with self.subTest(action=action):
+                output = self._get_formatter_output(formatters.issue_event_formatter, {'action': action})
+
+                self.assertEqual(output, f'- {action.capitalize()} a member on an issue in {self.repo_name_for_tests}\n')
+
     def test_member_event_formatter(self) -> None:
         output = self._get_formatter_output(formatters.member_event_formatter, {'action': 'added'})
 
@@ -120,12 +142,29 @@ class TestFormatters(unittest.TestCase):
 
                 self.assertEqual(output, f'- {action.capitalize()} a pull request in {self.repo_name_for_tests}\n')
 
+    def test_pull_request_event_formatter_opened(self) -> None:
+        output = self._get_formatter_output(formatters.pull_request_event_formatter, {'action': 'opened'})
+
+        self.assertEqual(output, f'- Opened a new pull request to {self.repo_name_for_tests}\n')
+
+    def test_pull_request_event_formatter_assigned_and_unassigned(self) -> None:
+        for action in ('assigned', 'unassigned'):
+            with self.subTest(action=action):
+                output = self._get_formatter_output(formatters.pull_request_event_formatter, {'action': action})
+
+                self.assertEqual(output, f'- {action.capitalize()} a member on a pull request in {self.repo_name_for_tests}\n')
+
     def test_pull_request_review_event_formatter(self) -> None:
         for action in ('updated', 'dismissed'):
             with self.subTest(action=action):
                 output = self._get_formatter_output(formatters.pull_request_review_event_formatter, {'action': action})
 
                 self.assertEqual(output, f'- {action.capitalize()} a pull request review in {self.repo_name_for_tests}\n')
+
+    def test_pull_request_review_event_formatter_created(self) -> None:
+        output = self._get_formatter_output(formatters.pull_request_review_event_formatter, {'action': 'created'})
+
+        self.assertEqual(output, f'- Created a new pull request review to {self.repo_name_for_tests}\n')
 
     def test_pull_request_review_comment_event_formatter(self) -> None:
         output = self._get_formatter_output(formatters.pull_request_review_comment_event_formatter, {'action': 'created'})
@@ -136,6 +175,11 @@ class TestFormatters(unittest.TestCase):
         output = self._get_formatter_output(formatters.push_event_formatter, total_commits=3)
 
         self.assertEqual(output, f'- Pushed 3 commits to {self.repo_name_for_tests}\n')
+
+    def test_push_event_formatter_single_commit(self) -> None:
+        output = self._get_formatter_output(formatters.push_event_formatter, total_commits=1)
+
+        self.assertEqual(output, f'- Pushed 1 commit to {self.repo_name_for_tests}\n')
 
     def test_release_event_formatter(self) -> None:
         output = self._get_formatter_output(formatters.release_event_formatter, {'action': 'published'})
