@@ -1,5 +1,7 @@
 # GitHub User Activity
 
+**English** | [Português](README.pt-BR.md)
+
 A command-line tool that shows the recent public activity of a GitHub user in the terminal.
 
 It is written in Python, has no third-party dependencies and does not require a GitHub account or token.
