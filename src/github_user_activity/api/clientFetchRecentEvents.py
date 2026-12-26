@@ -1,24 +1,23 @@
 import json
-from github_user_activity.constants import LINK_GITHUB_API, REQUEST_TIMEOUT
+from github_user_activity.constants import LINK_GITHUB_API_EVENTS
+from github_user_activity.api.clientBase import ClientBase
 import urllib.request
 import urllib.error
-from github_user_activity.api.exceptions import create_github_api_error, GitHubConnectionError, UsernameNotProvided
+from github_user_activity.api.exceptions import (create_github_api_error, GitHubConnectionError,
+                                                 UsernameNotProvided)
 
 
-class Client:
+class ClientFetchRecentEvents(ClientBase):
     """
     Client for fetching a GitHub user's recent public events from the GitHub API.
     """
-    _API_GITHUB: str = LINK_GITHUB_API
-    _REQUEST_TIMEOUT: int = REQUEST_TIMEOUT
+    _API_GITHUB: str = LINK_GITHUB_API_EVENTS
 
     def __init__(self) -> None:
         """
         Initialize the client.
         """
-        self._username = None
-        self._api_link = None
-        self._endpoint = '/events'
+        self._username: str | None = None
 
     def set_username(self, username: str) -> None:
         """
@@ -29,7 +28,7 @@ class Client:
         """
         self._username = username
 
-    def _create_api_link(self) -> None:
+    def _create_api_link(self) -> str:
         """
         Build the API URL for the user's events.
 
@@ -38,9 +37,14 @@ class Client:
         """
         if self._username is None:
             raise UsernameNotProvided('GitHub username not provided')
-        self._api_link = self._API_GITHUB + self._username + self._endpoint
 
-    def fetch_user_activity(self) -> list[dict]:
+        endpoint = '/events'
+
+        api_link = self._API_GITHUB + self._username + endpoint
+
+        return api_link
+
+    def fetch_response(self) -> list[dict]:
         """
         Fetch the user's recent public events.
 
@@ -57,8 +61,8 @@ class Client:
             GitHubAPIError: For any other HTTP error.
         """
         try:
-            self._create_api_link()
-            with urllib.request.urlopen(url=self._api_link, timeout=self._REQUEST_TIMEOUT) as response:
+            api_link = self._create_api_link()
+            with urllib.request.urlopen(url=api_link, timeout=self._REQUEST_TIMEOUT) as response:
                 body = response.read()
                 response = json.loads(body)
         except urllib.error.HTTPError as err:

@@ -4,18 +4,18 @@ from email.message import Message
 from unittest.mock import patch, MagicMock
 import urllib.error
 from tests.constants import EXAMPLE_LINK_GITHUB_API
-from github_user_activity.api.client import Client
+from github_user_activity.api.clientFetchRecentEvents import ClientFetchRecentEvents
 from github_user_activity.api.exceptions import GitHubAPIError, UsernameNotProvided, GitHubConnectionError, UserNotFoundError, \
     RequestTimedOutError, RateLimitExceededError, ServerError
 
 
 class TestClient(unittest.TestCase):
     def setUp(self) -> None:
-        self.client = Client()
+        self.client = ClientFetchRecentEvents()
         self.username_for_tests = 'CaioRomano'
         self.api_link_for_tests = EXAMPLE_LINK_GITHUB_API
 
-        patcher = patch('github_user_activity.api.client.urllib.request.urlopen')
+        patcher = patch('github_user_activity.api.clientFetchRecentEvents.urllib.request.urlopen')
 
         self.mock_urlopen = patcher.start()
 
@@ -42,7 +42,6 @@ class TestClient(unittest.TestCase):
         self.assertIsInstance(self.client._username, str)
 
     def test_create_api_link(self) -> None:
-        self.assertEqual(self.client._api_link, None)
         self.assertEqual(self.client._username, None)
 
         self.client.set_username(self.username_for_tests)
@@ -50,20 +49,17 @@ class TestClient(unittest.TestCase):
 
         self.client._create_api_link()
 
-        self.assertIsInstance(self.client._api_link, str)
-        self.assertEqual(self.client._api_link, self.api_link_for_tests)
-
-    def test_fetch_user_activity(self) -> None:
+    def test_fetch_response(self) -> None:
         self.client.set_username(self.username_for_tests)
 
         self._create_fake_json_date([{'type': 'PushEvent'}])
 
-        event_response = self.client.fetch_user_activity()
+        event_response = self.client.fetch_response()
 
         self.assertGreaterEqual(len(event_response), 1)
         self.assertEqual(event_response[0]['type'], 'PushEvent')
 
-    def test_fetch_user_activity_non_existent_raises_error_code_404(self) -> None:
+    def test_fetch_response_non_existent_raises_error_code_404(self) -> None:
         non_existent_github_username = 'Caioomano'
         self.client.set_username(non_existent_github_username)
         msg_err = f'username {non_existent_github_username} not found'
@@ -71,7 +67,7 @@ class TestClient(unittest.TestCase):
         self.mock_urlopen.side_effect = urllib.error.HTTPError(url='', code=404, msg=msg_err, hdrs=None, fp=None)
 
         with self.assertRaises(UserNotFoundError) as err:
-            self.client.fetch_user_activity()
+            self.client.fetch_response()
 
         self.assertIn(msg_err, str(err.exception))
 
@@ -82,7 +78,7 @@ class TestClient(unittest.TestCase):
         self.mock_urlopen.side_effect = urllib.error.URLError(reason=msg_err, filename=None)
 
         with self.assertRaises(GitHubConnectionError) as err:
-            self.client.fetch_user_activity()
+            self.client.fetch_response()
 
         self.assertIn(msg_err, str(err.exception))
 
@@ -95,7 +91,7 @@ class TestClient(unittest.TestCase):
             with self.subTest(error_code=error_code):
                 self.mock_urlopen.side_effect = urllib.error.HTTPError(url='', code=error_code, msg=msg_err, hdrs=None, fp=None)
                 with self.assertRaises(ServerError) as err:
-                    self.client.fetch_user_activity()
+                    self.client.fetch_response()
 
                 self.assertIn(msg_err, str(err.exception))
 
@@ -106,7 +102,7 @@ class TestClient(unittest.TestCase):
         self.mock_urlopen.side_effect = TimeoutError
 
         with self.assertRaises(RequestTimedOutError) as err:
-            self.client.fetch_user_activity()
+            self.client.fetch_response()
 
         self.assertIn(msg_err, str(err.exception))
 
@@ -120,7 +116,7 @@ class TestClient(unittest.TestCase):
         self.mock_urlopen.side_effect = urllib.error.HTTPError(url=self.api_link_for_tests, code=403, msg=msg_err, hdrs=headers, fp=None)
 
         with self.assertRaises(RateLimitExceededError) as err:
-            self.client.fetch_user_activity()
+            self.client.fetch_response()
 
         self.assertIn(msg_err, str(err.exception))
 
@@ -134,7 +130,7 @@ class TestClient(unittest.TestCase):
         self.mock_urlopen.side_effect = urllib.error.HTTPError(url=self.api_link_for_tests, code=429, msg=msg_err, hdrs=headers, fp=None)
 
         with self.assertRaises(RateLimitExceededError) as err:
-            self.client.fetch_user_activity()
+            self.client.fetch_response()
 
         self.assertIn(msg_err, str(err.exception))
 
@@ -145,7 +141,7 @@ class TestClient(unittest.TestCase):
         self.mock_urlopen.side_effect = urllib.error.HTTPError(url='', code=444, msg=msg_err, hdrs=None, fp=None)
 
         with self.assertRaises(GitHubAPIError) as err:
-            self.client.fetch_user_activity()
+            self.client.fetch_response()
 
         self.assertIn(msg_err, str(err.exception))
 

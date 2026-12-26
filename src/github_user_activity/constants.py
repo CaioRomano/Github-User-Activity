@@ -7,7 +7,7 @@ import re
 
 
 # Base URL of the GitHub API endpoint for users.
-LINK_GITHUB_API: Final = 'https://api.github.com/users/'
+LINK_GITHUB_API_EVENTS: Final = 'https://api.github.com/users/'
 
 LINK_GITHUB_API_COMMIT: Final = 'https://api.github.com/repos/'
 
