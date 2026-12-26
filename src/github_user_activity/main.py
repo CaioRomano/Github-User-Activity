@@ -17,10 +17,8 @@ def main() -> None:
     Show the recent activity of the GitHub user given in the command line.
 
     Fetches the user's recent events and prints a message for each one.
-    Errors from the GitHub API are printed instead of raised.
-
-    Raises:
-        KeyError: If an event has no registered formatter.
+    Errors from the GitHub API and events without a registered formatter
+    are printed instead of raised.
     """
     parser = create_parser()
     args = parse_cli_args(parser)
