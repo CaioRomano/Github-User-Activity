@@ -96,14 +96,3 @@ class ClientFetchCommits(ClientBase):
             raise create_github_api_error(err=err, username=self._username) from err
         else:
             return response
-
-
-# if __name__ == '__main__':
-#     c = ClientFetchCommits()
-#     c.set_username('CaioRomano')
-#     c.set_repo_name('Github-User-Activity')
-#     c.set_compare_commits(
-#         sha_before_push='a97e92d3efc510bffda0e6e83b9ddac5b0e73453',
-#         sha_head_push='241b183c706208b64d0bf4011a2643c0d8a18323'
-#     )
-#     print(c.fetch_response())
